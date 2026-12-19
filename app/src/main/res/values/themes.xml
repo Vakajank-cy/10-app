@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B0B12</color>
+    <color name="card">#171723</color>
+    <color name="text">#F4F4F8</color>
+    <color name="muted">#9A9AB0</color>
+    <color name="fm">#5E5CE6</color>
+    <color name="tv">#3D7BFF</color>
+    <color name="pc">#30D158</color>
+
+    <style name="Theme.Ten" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/card</item>
+        <item name="colorPrimary">@color/fm</item>
+        <item name="colorSecondary">@color/tv</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+</resources>

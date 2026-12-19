@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+*.keystore
+*.jks
+icon.png
+ios/build/
+ios/*.xcodeproj/
+ios/Payload/
+*.ipa
+*.apk
+.kotlin/

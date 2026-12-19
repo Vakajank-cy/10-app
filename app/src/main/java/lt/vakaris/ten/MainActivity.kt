@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
                         Tab.TV -> refreshTv()
                         Tab.PC -> {}
                     }
-                    dataChip.text = DataMeter.pretty(DataMeter.tick(this@MainActivity)) + " šį mėn."
+                    dataChip.text = DataMeter.pretty(DataMeter.tick(this@MainActivity)) + Tr.t(" šį mėn.", " this month", " в этом мес.")
                     val slow = Prefs.saver(this@MainActivity) && Net.isMetered(this@MainActivity)
                     delay(if (slow) 30_000 else 15_000)
                 }
@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity() {
         val (name, color) = when (t) {
             Tab.RADIO -> "10 FM" to R.color.fm
             Tab.TV -> "10 TV" to R.color.tv
-            Tab.PC -> "Kompiuteris" to R.color.pc
+            Tab.PC -> Tr.t("Kompiuteris", "Computer", "Компьютер") to R.color.pc
         }
         title.text = name
         title.setTextColor(ContextCompat.getColor(this, if (t == Tab.RADIO) R.color.text else color))
@@ -179,9 +179,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleRadio() {
-        val c = controller ?: run { toast("Palauk sekundę…"); return }
+        val c = controller ?: run { toast(Tr.t("Palauk sekundę…", "Wait a second…", "Подожди секунду…")); return }
         if (radioActive()) { c.pause(); return }
-        if (!Net.online(this)) { toast("Nėra interneto"); return }
+        if (!Net.online(this)) { toast(Tr.t("Nėra interneto", "No internet", "Нет интернета")); return }
         stopTv()
         askNotificationPermission()
         c.setMediaItem(RadioService.radioItem())
@@ -194,9 +194,9 @@ class MainActivity : AppCompatActivity() {
         val active = radioActive()
         val buffering = c?.playbackState == Player.STATE_BUFFERING
         fmPlay.setImageResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
-        fmPlay.contentDescription = if (active) "Sustabdyti" else "Groti"
+        fmPlay.contentDescription = if (active) Tr.t("Sustabdyti", "Pause", "Пауза") else Tr.t("Groti", "Play", "Играть")
         fmPlay.alpha = if (buffering) 0.7f else 1f
-        if (c?.playerError != null && !active) toast("10 FM dabar nepasiekiamas")
+        if (c?.playerError != null && !active) toast(Tr.t("10 FM dabar nepasiekiamas", "10 FM cannot be reached right now", "10 FM сейчас недоступно"))
     }
 
     private suspend fun refreshRadio() {
@@ -204,18 +204,18 @@ class MainActivity : AppCompatActivity() {
         val live = findViewById<TextView>(R.id.fmLive)
         if (j == null) {
             findViewById<TextView>(R.id.fmTitle).text = "10 FM"
-            findViewById<TextView>(R.id.fmArtist).text = "Nepavyko prisijungti"
-            findViewById<TextView>(R.id.fmInfo).text = "Radijas veikia tavo kompiuteryje. Jei jis išjungtas arba užmigęs, 10 FM negros."
+            findViewById<TextView>(R.id.fmArtist).text = Tr.t("Nepavyko prisijungti", "Could not connect", "Не удалось подключиться")
+            findViewById<TextView>(R.id.fmInfo).text = Tr.t("Radijas veikia tavo kompiuteryje. Jei jis išjungtas arba užmigęs, 10 FM negros.", "The radio runs on your computer. If it is off or asleep, 10 FM will not play.", "Радио работает на твоём компьютере. Если он выключен или спит, 10 FM не будет играть.")
             findViewById<TextView>(R.id.fmNext).text = ""
-            live.text = "● NEPASIEKIAMAS"
+            live.text = Tr.t("● NEPASIEKIAMAS", "● UNREACHABLE", "● НЕДОСТУПНО")
             return
         }
         val r = RadioNow.from(j); radio = r
         findViewById<TextView>(R.id.fmTitle).text = r.headline
         findViewById<TextView>(R.id.fmArtist).text = r.subline
-        live.text = if (!r.onAir) "● NE ETERYJE" else if (r.kind == "live") "● TIESIOGIAI" else "● ETERYJE"
+        live.text = if (!r.onAir) Tr.t("● NE ETERYJE", "● OFF AIR", "● НЕ В ЭФИРЕ") else if (r.kind == "live") Tr.t("● TIESIOGIAI", "● LIVE", "● ПРЯМОЙ ЭФИР") else Tr.t("● ETERYJE", "● ON AIR", "● В ЭФИРЕ")
         findViewById<TextView>(R.id.fmInfo).text = buildString {
-            append("Klausosi: ${r.listeners}")
+            append(Tr.t("Klausosi: ${r.listeners}", "Listening: ${r.listeners}", "Слушают: ${r.listeners}"))
             if (r.kind == "song") append("   ·   👍 ${r.up}   👎 ${r.down}")
         }
         findViewById<TextView>(R.id.fmNext).text = if (r.upNext.isBlank()) "" else "Toliau: ${r.upNext}"
@@ -230,7 +230,7 @@ class MainActivity : AppCompatActivity() {
         Prefs.sp(this).edit().putString("voted", r.songKey).apply()
         lifecycleScope.launch {
             val code = Net.postJson("${Ten.BASE}/api/vote", JSONObject().put("up", up))
-            toast(if (code in 200..299) (if (up) "Ačiū! 👍" else "Užskaityta 👎") else "Nepavyko išsiųsti")
+            toast(if (code in 200..299) (if (up) Tr.t("Ačiū! 👍", "Thanks! 👍", "Спасибо! 👍") else Tr.t("Užskaityta 👎", "Counted 👎", "Учтено 👎")) else Tr.t("Nepavyko išsiųsti", "Could not send", "Не удалось отправить"))
             refreshRadio()
         }
     }
@@ -242,15 +242,15 @@ class MainActivity : AppCompatActivity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or (if (multi) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
             box.addView(this)
         }
-        val name = field("Tavo vardas")
+        val name = field(Tr.t("Tavo vardas", "Your name", "Твоё имя"))
         name.setText(Prefs.sp(this).getString("name", ""))
-        val song = field("Daina (atlikėjas – pavadinimas)")
-        val text = field("Žinutė, linkėjimas (nebūtina)", true)
+        val song = field(Tr.t("Daina (atlikėjas – pavadinimas)", "Song (artist – title)", "Песня (исполнитель – название)"))
+        val text = field(Tr.t("Žinutė, linkėjimas (nebūtina)", "Message or greeting (optional)", "Сообщение, привет (необязательно)"), true)
         MaterialAlertDialogBuilder(this)
-            .setTitle("Parašyk 10 FM")
+            .setTitle(Tr.t("Parašyk 10 FM", "Write to 10 FM", "Напиши 10 FM"))
             .setView(box)
-            .setNegativeButton("Atšaukti", null)
-            .setPositiveButton("Siųsti") { _, _ ->
+            .setNegativeButton(Tr.t("Atšaukti", "Cancel", "Отмена"), null)
+            .setPositiveButton(Tr.t("Siųsti", "Send", "Отправить")) { _, _ ->
                 Prefs.sp(this).edit().putString("name", name.text.toString().trim()).apply()
                 lifecycleScope.launch {
                     val code = Net.postJson("${Ten.BASE}/api/request", JSONObject()
@@ -258,10 +258,10 @@ class MainActivity : AppCompatActivity() {
                         .put("song", song.text.toString().trim())
                         .put("text", text.text.toString().trim()))
                     toast(when (code) {
-                        in 200..299 -> "Išsiųsta! Klausyk 10 FM 📻"
-                        429 -> "Per daug žinučių, pabandyk vėliau"
-                        -1 -> "Nėra ryšio su radiju"
-                        else -> "Nepavyko išsiųsti ($code)"
+                        in 200..299 -> Tr.t("Išsiųsta! Klausyk 10 FM 📻", "Sent! Listen to 10 FM 📻", "Отправлено! Слушай 10 FM 📻")
+                        429 -> Tr.t("Per daug žinučių, pabandyk vėliau", "Too many messages, try later", "Слишком много сообщений, попробуй позже")
+                        -1 -> Tr.t("Nėra ryšio su radiju", "No connection to the radio", "Нет связи с радио")
+                        else -> Tr.t("Nepavyko išsiųsti ($code)", "Could not send ($code)", "Не удалось отправить ($code)")
                     })
                 }
             }.show()
@@ -279,17 +279,17 @@ class MainActivity : AppCompatActivity() {
     // ---------------- 10 TV ----------------
 
     private fun askAndPlayTv() {
-        if (!Net.online(this)) { toast("Nėra interneto"); return }
+        if (!Net.online(this)) { toast(Tr.t("Nėra interneto", "No internet", "Нет интернета")); return }
         if (Prefs.saver(this) && Net.isMetered(this)) {
             MaterialAlertDialogBuilder(this)
-                .setTitle("Žiūrėti per mobilųjį internetą?")
-                .setMessage("10 TV sunaudoja apie 1 GB per valandą (~17 MB per minutę). Per Wi-Fi tai nemokama.\n\nJei nori tik pasiklausyti, 10 FM sunaudoja apie 60 MB per valandą: 17 kartų mažiau.")
-                .setNegativeButton("Ne", null)
-                .setNeutralButton("Klausyti 10 FM") { _, _ ->
+                .setTitle(Tr.t("Žiūrėti per mobilųjį internetą?", "Watch on mobile data?", "Смотреть через мобильный интернет?"))
+                .setMessage(Tr.t("10 TV sunaudoja apie 1 GB per valandą (~17 MB per minutę). Per Wi-Fi tai nemokama.\n\nJei nori tik pasiklausyti, 10 FM sunaudoja apie 60 MB per valandą: 17 kartų mažiau.", "10 TV uses about 1 GB per hour (~17 MB a minute). On Wi-Fi it is free.\n\nIf you only want to listen, 10 FM uses about 60 MB per hour: 17 times less.", "10 TV расходует около 1 ГБ в час (~17 МБ в минуту). Через Wi-Fi это бесплатно.\n\nЕсли хочешь только слушать, 10 FM расходует около 60 МБ в час: в 17 раз меньше."))
+                .setNegativeButton(Tr.t("Ne", "No", "Нет"), null)
+                .setNeutralButton(Tr.t("Klausyti 10 FM", "Listen to 10 FM", "Слушать 10 FM")) { _, _ ->
                     findViewById<BottomNavigationView>(R.id.nav).selectedItemId = R.id.nav_radio
                     if (!radioActive()) toggleRadio()
                 }
-                .setPositiveButton("Žiūrėti") { _, _ -> playTv() }
+                .setPositiveButton(Tr.t("Žiūrėti", "Watch", "Смотреть")) { _, _ -> playTv() }
                 .show()
         } else playTv()
     }
@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.tvCover).isVisible = true
         findViewById<View>(R.id.tvFull).isVisible = false
         findViewById<View>(R.id.tvStop).isVisible = false
-        findViewById<TextView>(R.id.tvHint).text = "Paspausk, kad žiūrėtum 10 TV\n~1 GB per valandą"
+        findViewById<TextView>(R.id.tvHint).text = Tr.t("Paspausk, kad žiūrėtum 10 TV\n~1 GB per valandą", "Tap to watch 10 TV\n~1 GB per hour", "Нажми, чтобы смотреть 10 TV\n~1 ГБ в час")
     }
 
     private suspend fun refreshTv() {
@@ -336,16 +336,16 @@ class MainActivity : AppCompatActivity() {
         val br = findViewById<TextView>(R.id.tvBreaking)
         if (j == null) {
             now.text = "10 TV"
-            state.text = "Nepavyko prisijungti: TV veikia tavo kompiuteryje"
+            state.text = Tr.t("Nepavyko prisijungti: TV veikia tavo kompiuteryje", "Could not connect: the TV runs on your computer", "Не удалось подключиться: ТВ работает на твоём компьютере")
             br.isVisible = false
             return
         }
         val on = j.optBoolean("broadcasting")
         val np = j.optString("now_playing").ifBlank { j.optString("video") }
         now.text = np.ifBlank { j.optString("station_name", "10 TV") }
-        state.text = if (on) "● Tiesiogiai   ·   žiūri ${j.optInt("viewers")}" else "Šiuo metu netransliuoja"
+        state.text = if (on) Tr.t("● Tiesiogiai   ·   žiūri ${j.optInt("viewers")}", "● Live   ·   watching: ${j.optInt("viewers")}", "● Прямой эфир   ·   смотрят: ${j.optInt("viewers")}") else Tr.t("Šiuo metu netransliuoja", "Not broadcasting right now", "Сейчас нет трансляции")
         val b = j.optString("breaking")
-        br.isVisible = b.isNotBlank(); br.text = "SKUBIAI: $b"
+        br.isVisible = b.isNotBlank(); br.text = Tr.t("SKUBIAI: $b", "BREAKING: $b", "СРОЧНО: $b")
         val epg = j.optJSONArray("epg")
         findViewById<TextView>(R.id.tvEpg).text = if (epg == null || epg.length() == 0) "—" else
             (0 until epg.length()).joinToString("\n") { i -> epg.getJSONObject(i).let { "${it.optString("start")}   ${it.optString("title")}" } }
@@ -401,7 +401,7 @@ class MainActivity : AppCompatActivity() {
                 findViewById<View>(R.id.pcMsg).isVisible = true
                 findViewById<View>(R.id.pcRetry).isVisible = true
                 findViewById<TextView>(R.id.pcMsgText).text =
-                    "Nepavyko prisijungti prie Control Center.\n\nĮjunk Tailscale telefone arba prisijunk prie namų Wi-Fi. Kompiuteris turi būti įjungtas.\n\nAdresą gali pakeisti nustatymuose ⚙"
+                    Tr.t("Nepavyko prisijungti prie Control Center.\n\nĮjunk Tailscale telefone arba prisijunk prie namų Wi-Fi. Kompiuteris turi būti įjungtas.\n\nAdresą gali pakeisti nustatymuose ⚙", "Could not connect to Control Center.\n\nTurn on Tailscale on the phone or join the home Wi-Fi. The computer must be on.\n\nYou can change the address in settings ⚙", "Не удалось подключиться к Control Center.\n\nВключи Tailscale на телефоне или подключись к домашнему Wi-Fi. Компьютер должен быть включён.\n\nАдрес можно изменить в настройках ⚙")
             }
         }
     }
@@ -410,7 +410,7 @@ class MainActivity : AppCompatActivity() {
         pcLoaded = true
         findViewById<View>(R.id.pcMsg).isVisible = true
         findViewById<View>(R.id.pcRetry).isVisible = false
-        findViewById<TextView>(R.id.pcMsgText).text = "Jungiamasi prie Control Center…"
+        findViewById<TextView>(R.id.pcMsgText).text = Tr.t("Jungiamasi prie Control Center…", "Connecting to Control Center…", "Подключение к Control Center…")
         findViewById<WebView>(R.id.pcWeb).loadUrl(Prefs.pcUrl(this))
     }
 
@@ -419,16 +419,16 @@ class MainActivity : AppCompatActivity() {
     private fun settingsDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(8), dp(22), 0) }
         val saver = MaterialSwitch(this).apply {
-            text = "Taupyti internetą"
+            text = Tr.t("Taupyti internetą", "Save mobile data", "Экономить трафик")
             isChecked = Prefs.saver(this@MainActivity)
             box.addView(this)
         }
         box.addView(TextView(this).apply {
-            text = "Per mobilųjį internetą: klausia prieš paleidžiant TV ir rečiau atnaujina informaciją."
+            text = Tr.t("Per mobilųjį internetą: klausia prieš paleidžiant TV ir rečiau atnaujina informaciją.", "On mobile data: asks before starting TV and refreshes info less often.", "Через мобильный интернет: спрашивает перед запуском ТВ и реже обновляет информацию.")
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted)); textSize = 13f
         })
         box.addView(TextView(this).apply {
-            text = "\nControl Center adresas"; textSize = 14f
+            text = Tr.t("\nControl Center adresas", "\nControl Center address", "\nАдрес Control Center"); textSize = 14f
         })
         val pc = EditText(this).apply {
             setText(Prefs.pcUrl(this@MainActivity))
@@ -436,14 +436,14 @@ class MainActivity : AppCompatActivity() {
             box.addView(this)
         }
         box.addView(TextView(this).apply {
-            text = "\nŠį mėnesį programėlė sunaudojo: ${DataMeter.pretty(DataMeter.tick(this@MainActivity))}\n\n10 FM: apie 60 MB per valandą\n10 TV: apie 1 GB per valandą"
+            text = Tr.t("\nŠį mėnesį programėlė sunaudojo: ${DataMeter.pretty(DataMeter.tick(this@MainActivity))}\n\n10 FM: apie 60 MB per valandą\n10 TV: apie 1 GB per valandą", "\nData used by the app this month: ${DataMeter.pretty(DataMeter.tick(this@MainActivity))}\n\n10 FM: about 60 MB per hour\n10 TV: about 1 GB per hour", "\nЗа этот месяц приложение израсходовало: ${DataMeter.pretty(DataMeter.tick(this@MainActivity))}\n\n10 FM: около 60 МБ в час\n10 TV: около 1 ГБ в час")
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted)); textSize = 13f
         })
         MaterialAlertDialogBuilder(this)
-            .setTitle("Nustatymai")
+            .setTitle(Tr.t("Nustatymai", "Settings", "Настройки"))
             .setView(box)
-            .setNegativeButton("Atšaukti", null)
-            .setPositiveButton("Išsaugoti") { _, _ ->
+            .setNegativeButton(Tr.t("Atšaukti", "Cancel", "Отмена"), null)
+            .setPositiveButton(Tr.t("Išsaugoti", "Save", "Сохранить")) { _, _ ->
                 var url = pc.text.toString().trim().ifBlank { Ten.PC_DEFAULT }
                 if (!url.startsWith("http")) url = "http://$url"
                 val changed = url != Prefs.pcUrl(this)

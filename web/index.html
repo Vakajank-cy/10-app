@@ -43,11 +43,12 @@
   <div class="logo">10</div>
   <h1>10</h1>
   <span class="mb" id="mb"></span>
+  <select id="langSel" aria-label="Language" style="background:none;color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:2px 4px"><option value="lt">LT</option><option value="en">EN</option><option value="ru">RU</option></select>
 </header>
 <nav>
   <button data-t="fm" class="on">📻 10 FM</button>
   <button data-t="tv">📺 10 TV</button>
-  <button data-t="pc">🖥 <span data-l="Kompiuteris" data-e="Computer">Kompiuteris</span></button>
+  <button data-t="pc">🖥 <span data-l="Kompiuteris" data-e="Computer" data-r="Компьютер">Kompiuteris</span></button>
 </nav>
 <main>
   <section id="fm" class="on">
@@ -57,8 +58,8 @@
       <div class="artist" id="fmArtist"></div>
       <div class="next" id="fmNext"></div>
     </div>
-    <button class="big" id="fmPlay">▶ <span data-l="Klausyti" data-e="Listen">Klausyti</span></button>
-    <div class="note" data-l="Radijas naudoja apie 60 MB per valandą." data-e="The radio uses about 60 MB per hour.">Radijas naudoja apie 60 MB per valandą.</div>
+    <button class="big" id="fmPlay">▶ <span data-l="Klausyti" data-e="Listen" data-r="Слушать">Klausyti</span></button>
+    <div class="note" data-l="Radijas naudoja apie 60 MB per valandą." data-e="The radio uses about 60 MB per hour." data-r="Радио расходует около 60 МБ в час.">Radijas naudoja apie 60 MB per valandą.</div>
     <audio id="fmAudio" preload="none"></audio>
   </section>
   <section id="tv">
@@ -68,13 +69,13 @@
       <pre class="epg" id="tvEpg"></pre>
     </div>
     <video id="tvVideo" controls playsinline></video>
-    <button class="big" id="tvPlay">▶ <span data-l="Žiūrėti" data-e="Watch">Žiūrėti</span></button>
-    <div class="note" data-l="Televizija naudoja apie 1 GB per valandą. Ji sustoja, kai išeini iš šio skirtuko." data-e="TV uses about 1 GB per hour. It stops when you leave this tab.">Televizija naudoja apie 1 GB per valandą.</div>
+    <button class="big" id="tvPlay">▶ <span data-l="Žiūrėti" data-e="Watch" data-r="Смотреть">Žiūrėti</span></button>
+    <div class="note" data-l="Televizija naudoja apie 1 GB per valandą. Ji sustoja, kai išeini iš šio skirtuko." data-e="TV uses about 1 GB per hour. It stops when you leave this tab." data-r="ТВ расходует около 1 ГБ в час. Оно останавливается, когда уходишь с этой вкладки.">Televizija naudoja apie 1 GB per valandą.</div>
   </section>
   <section id="pc">
     <div class="bar">
       <input id="pcUrl" spellcheck="false">
-      <button id="pcGo" data-l="Atidaryti" data-e="Open">Atidaryti</button>
+      <button id="pcGo" data-l="Atidaryti" data-e="Open" data-r="Открыть">Atidaryti</button>
     </div>
     <iframe id="pcFrame" title="Control Center"></iframe>
   </section>
@@ -86,9 +87,12 @@
   var STREAM = BASE + '/stream', NOW = BASE + '/api/now';
   var TV = BASE + ':8443', TV_HLS = TV + '/live.m3u8', TV_STATUS = TV + '/status.json';
   var PC_DEFAULT = 'http://desktop-vo10fn0.tailca3915.ts.net:8650';
-  var lt = /^lt\b/i.test(navigator.language || 'lt');
-  var T = function (l, e) { return lt ? l : e; };
-  document.querySelectorAll('[data-l]').forEach(function (el) { el.textContent = el.getAttribute(lt ? 'data-l' : 'data-e'); });
+  var lang = (function () { try { var v = localStorage.getItem('ten.lang'); if (v) return v; } catch (e) {} var n = (navigator.language || 'lt').slice(0, 2).toLowerCase(); return n === 'lt' ? 'lt' : (n === 'ru' || n === 'uk' || n === 'be') ? 'ru' : 'en'; })();
+  var lt = lang === 'lt';
+  var T = function (l, e, r) { return lt ? l : lang === 'ru' ? r : e; };
+  document.documentElement.lang = lang;
+  var ls = document.getElementById('langSel'); ls.value = lang; ls.onchange = function () { try { localStorage.setItem('ten.lang', ls.value); } catch (e) {} location.reload(); };
+  document.querySelectorAll('[data-l]').forEach(function (el) { el.textContent = el.getAttribute(lt ? 'data-l' : lang === 'ru' && el.getAttribute('data-r') ? 'data-r' : 'data-e'); });
   document.documentElement.lang = lt ? 'lt' : 'en';
 
   // ---- tabs; TV stops when its tab is left (saves data at home and on mobile)
@@ -114,20 +118,20 @@
     if (audio.paused) { audio.src = STREAM + '?t=' + Date.now(); audio.play().catch(function () {}); }
     else { audio.pause(); audio.removeAttribute('src'); audio.load(); }
   };
-  audio.onplay = function () { fmBtn.innerHTML = '❚❚ ' + T('Sustabdyti', 'Pause'); };
-  audio.onpause = function () { fmBtn.innerHTML = '▶ ' + T('Klausyti', 'Listen'); };
+  audio.onplay = function () { fmBtn.innerHTML = '❚❚ ' + T('Sustabdyti', 'Pause', 'Пауза'); };
+  audio.onpause = function () { fmBtn.innerHTML = '▶ ' + T('Klausyti', 'Listen', 'Слушать'); };
   function fmNow() {
     getJson(NOW).then(function (j) {
       var now = j.now || {}, next = j.upNext || {};
       var live = j.live || now.type === 'live';
       var st = document.getElementById('fmState');
-      st.textContent = j.onAir === false ? T('● NE ETERYJE', '● OFF AIR') : live ? T('● TIESIOGIAI', '● LIVE') : T('● ETERYJE', '● ON AIR');
+      st.textContent = j.onAir === false ? T('● NE ETERYJE', '● OFF AIR', '● НЕ В ЭФИРЕ') : live ? T('● TIESIOGIAI', '● LIVE', '● ПРЯМОЙ ЭФИР') : T('● ETERYJE', '● ON AIR', '● В ЭФИРЕ');
       st.className = 'state' + (j.onAir === false ? '' : ' live');
       document.getElementById('fmTitle').textContent = now.title || '10 FM';
       document.getElementById('fmArtist').textContent = now.artist || '';
-      document.getElementById('fmNext').textContent = next.title ? T('Toliau: ', 'Up next: ') + (next.artist ? next.artist + ' – ' : '') + next.title : '';
+      document.getElementById('fmNext').textContent = next.title ? T('Toliau: ', 'Up next: ', 'Далее: ') + (next.artist ? next.artist + ' – ' : '') + next.title : '';
     }).catch(function () {
-      document.getElementById('fmState').textContent = T('● Informacija nepasiekiama, bet radiją gali klausyti', '● No song info, but you can still listen');
+      document.getElementById('fmState').textContent = T('● Informacija nepasiekiama, bet radiją gali klausyti', '● No song info, but you can still listen', '● Нет информации, но радио можно слушать');
     });
   }
 
@@ -136,7 +140,7 @@
   tvBtn.onclick = function () { if (video.style.display === 'block') stopTv(); else startTv(); };
   function startTv() {
     video.style.display = 'block';
-    tvBtn.innerHTML = '■ ' + T('Baigti žiūrėti', 'Stop watching');
+    tvBtn.innerHTML = '■ ' + T('Baigti žiūrėti', 'Stop watching', 'Закончить просмотр');
     if (window.Hls && Hls.isSupported()) {
       hls = new Hls({ maxBufferLength: 10, liveSyncDurationCount: 3 });
       hls.loadSource(TV_HLS); hls.attachMedia(video);
@@ -146,17 +150,17 @@
   function stopTv() {
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none';
-    tvBtn.innerHTML = '▶ ' + T('Žiūrėti', 'Watch');
+    tvBtn.innerHTML = '▶ ' + T('Žiūrėti', 'Watch', 'Смотреть');
   }
   function tvNow() {
     getJson(TV_STATUS).then(function (j) {
       var st = document.getElementById('tvState');
-      st.textContent = j.broadcasting ? T('● Tiesiogiai · žiūri ', '● Live · watching: ') + (j.viewers || 0) : T('Šiuo metu netransliuoja', 'Not broadcasting right now');
+      st.textContent = j.broadcasting ? T('● Tiesiogiai · žiūri ', '● Live · watching: ', '● Прямой эфир · смотрят: ') + (j.viewers || 0) : T('Šiuo metu netransliuoja', 'Not broadcasting right now', 'Сейчас нет трансляции');
       st.className = 'state' + (j.broadcasting ? ' live' : '');
       document.getElementById('tvNow').textContent = j.now_playing || j.video || j.station_name || '10 TV';
       var epg = (j.epg || []).map(function (e) { return (e.start || '') + '   ' + (e.title || ''); }).join('\n');
       document.getElementById('tvEpg').textContent = (j.breaking ? '⚡ ' + j.breaking + '\n\n' : '') + epg;
-    }).catch(function () { document.getElementById('tvState').textContent = T('● Informacija nepasiekiama', '● No information'); });
+    }).catch(function () { document.getElementById('tvState').textContent = T('● Informacija nepasiekiama', '● No information', '● Нет информации'); });
   }
 
   // ---- Control Center

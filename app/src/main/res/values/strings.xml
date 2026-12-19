@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">10</string>
+    <string name="on_air">● ON AIR</string>
+    <string name="loading">Loading…</string>
+    <string name="like">Like</string>
+    <string name="dislike">Dislike</string>
+    <string name="request">Request a song or write to the radio</string>
+    <string name="tv_hint">Tap to watch 10 TV\n~1 GB per hour</string>
+    <string name="schedule">SCHEDULE</string>
+    <string name="tv_note">News at 7, 10, 12, 14 and 18. When you leave the app, TV stops so it does not waste data.</string>
+    <string name="pc_connecting">Connecting to Control Center…</string>
+    <string name="retry">Try again</string>
+    <string name="computer">Computer</string>
 </resources>

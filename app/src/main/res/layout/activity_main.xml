@@ -96,7 +96,7 @@
                         android:paddingTop="3dp"
                         android:paddingEnd="10dp"
                         android:paddingBottom="3dp"
-                        android:text="● ETERYJE"
+                        android:text="@string/on_air"
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -123,7 +123,7 @@
                     android:gravity="center"
                     android:maxLines="1"
                     android:ellipsize="end"
-                    android:text="Kraunama…"
+                    android:text="@string/loading"
                     android:textColor="@color/muted"
                     android:textSize="17sp" />
 
@@ -152,7 +152,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="10dp"
-                        android:text="Patinka"
+                        android:text="@string/like"
                         app:icon="@drawable/ic_up" />
 
                     <com.google.android.material.button.MaterialButton
@@ -160,7 +160,7 @@
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nepatinka"
+                        android:text="@string/dislike"
                         app:icon="@drawable/ic_down" />
                 </LinearLayout>
 
@@ -194,7 +194,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="Užsakyti dainą arba parašyti radijui" />
+                    android:text="@string/request" />
             </LinearLayout>
         </ScrollView>
 
@@ -252,7 +252,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:gravity="center"
-                            android:text="Paspausk, kad žiūrėtum 10 TV&#10;~1 GB per valandą"
+                            android:text="@string/tv_hint"
                             android:textColor="#C8D3FF"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -307,7 +307,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Kraunama…"
+                        android:text="@string/loading"
                         android:textColor="@color/muted"
                         android:textSize="15sp" />
 
@@ -333,7 +333,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="PROGRAMA"
+                            android:text="@string/schedule"
                             android:textColor="@color/tv"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -353,7 +353,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="Žinios: 7, 10, 12, 14 ir 18 val. Kai išeini iš programėlės, TV sustoja, kad be reikalo nenaudotų interneto."
+                        android:text="@string/tv_note"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -393,7 +393,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="Jungiamasi prie Control Center…"
+                    android:text="@string/pc_connecting"
                     android:textColor="@color/text"
                     android:textSize="16sp" />
 
@@ -402,7 +402,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:text="Bandyti dar kartą"
+                    android:text="@string/retry"
                     android:visibility="gone"
                     app:icon="@drawable/ic_refresh" />
             </LinearLayout>

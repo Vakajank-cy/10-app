@@ -96,7 +96,7 @@ class RadioService : MediaSessionService() {
         fun radioItem(): MediaItem = MediaItem.Builder()
             .setUri(Ten.RADIO_STREAM + "?" + System.currentTimeMillis()) // fresh: always starts at "now"
             .setMediaId("10fm")
-            .setMediaMetadata(MediaMetadata.Builder().setTitle("10 FM").setArtist("Tiesiogiai").setStation("10 FM").build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle("10 FM").setArtist(Tr.t("Tiesiogiai", "Live", "Прямой эфир")).setStation("10 FM").build())
             .build()
     }
 }
@@ -107,10 +107,10 @@ data class RadioNow(
     val listeners: Int, val upNext: String, val songKey: String, val up: Int, val down: Int,
 ) {
     val headline: String get() = when (kind) {
-        "news" -> "Žinios"
-        "live" -> "Tiesioginis eteris"
-        "dj" -> "Kalba vedėjas"
-        "id" -> "Jūs klausotės 10 FM"
+        "news" -> Tr.t("Žinios", "News", "Новости")
+        "live" -> Tr.t("Tiesioginis eteris", "Live on air", "Прямой эфир")
+        "dj" -> Tr.t("Kalba vedėjas", "The host is speaking", "Говорит ведущий")
+        "id" -> Tr.t("Jūs klausotės 10 FM", "You are listening to 10 FM", "Вы слушаете 10 FM")
         else -> title.ifBlank { "10 FM" }
     }
     val subline: String get() = if (kind == "song" && artist.isNotBlank()) artist else "10 FM"

@@ -1,5 +1,5 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_radio" android:icon="@drawable/ic_radio" android:title="10 FM" />
     <item android:id="@+id/nav_tv" android:icon="@drawable/ic_tv" android:title="10 TV" />
-    <item android:id="@+id/nav_pc" android:icon="@drawable/ic_pc" android:title="Kompiuteris" />
+    <item android:id="@+id/nav_pc" android:icon="@drawable/ic_pc" android:title="@string/computer" />
 </menu>

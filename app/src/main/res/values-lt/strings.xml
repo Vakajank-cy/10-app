@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="on_air">● ETERYJE</string>
+    <string name="loading">Kraunama…</string>
+    <string name="like">Patinka</string>
+    <string name="dislike">Nepatinka</string>
+    <string name="request">Užsakyti dainą arba parašyti radijui</string>
+    <string name="tv_hint">Paspausk, kad žiūrėtum 10 TV\n~1 GB per valandą</string>
+    <string name="schedule">PROGRAMA</string>
+    <string name="tv_note">Žinios: 7, 10, 12, 14 ir 18 val. Kai išeini iš programėlės, TV sustoja, kad be reikalo nenaudotų interneto.</string>
+    <string name="pc_connecting">Jungiamasi prie Control Center…</string>
+    <string name="retry">Bandyti dar kartą</string>
+    <string name="computer">Kompiuteris</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="on_air">● В ЭФИРЕ</string>
+    <string name="loading">Загрузка…</string>
+    <string name="like">Нравится</string>
+    <string name="dislike">Не нравится</string>
+    <string name="request">Заказать песню или написать на радио</string>
+    <string name="tv_hint">Нажми, чтобы смотреть 10 TV\n~1 ГБ в час</string>
+    <string name="schedule">ПРОГРАММА</string>
+    <string name="tv_note">Новости в 7, 10, 12, 14 и 18 ч. Когда выходишь из приложения, ТВ останавливается, чтобы не тратить трафик.</string>
+    <string name="pc_connecting">Подключение к Control Center…</string>
+    <string name="retry">Попробовать снова</string>
+    <string name="computer">Компьютер</string>
+</resources>

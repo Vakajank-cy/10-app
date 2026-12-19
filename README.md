@@ -13,7 +13,7 @@
 | 📺 **10 TV** | Watch the live TV stream (HLS), the programme guide and breaking news. Fullscreen in landscape. |
 | 🖥️ **Kompiuteris** | Opens [Control Center](https://github.com/Vakajank-cy/control-center) to see and control the home PC (needs Tailscale or the home Wi-Fi). |
 
-The app is in Lithuanian.
+The app is in Lithuanian, English and Russian: it follows the phone's language (the web and computer versions have a language picker).
 
 ## Saves mobile data
 

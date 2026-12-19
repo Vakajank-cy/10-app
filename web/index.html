@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10</title>
+<style>
+  :root { color-scheme: dark; --bg: #0e0b10; --card: #1a151c; --line: rgba(255,255,255,.08); --muted: #a99ca8; --fm: #ff5a4f; --tv: #4f8cff; --pc: #7a5cff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--fm), var(--pc)); display: grid; place-items: center; font-weight: 800; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header .mb { font-size: 12px; color: var(--muted); }
+  nav { display: flex; gap: 6px; padding: 10px 18px; }
+  nav button { flex: 1; border: 1px solid var(--line); background: var(--card); color: #fff; padding: 11px; border-radius: 12px; font: 600 15px inherit; cursor: pointer; }
+  nav button.on { border-color: transparent; }
+  nav button[data-t=fm].on { background: var(--fm); } nav button[data-t=tv].on { background: var(--tv); } nav button[data-t=pc].on { background: var(--pc); }
+  main { flex: 1; min-height: 0; display: flex; }
+  section { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: flex-start; padding: 18px; gap: 14px; overflow: auto; }
+  section.on { display: flex; }
+  .card { width: 100%; max-width: 720px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .state { font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+  .state.live { color: #3ddc84; }
+  .title { font-size: 22px; font-weight: 700; margin: 8px 0 2px; }
+  .artist { color: var(--muted); }
+  .next { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .big { width: 100%; max-width: 720px; border: 0; border-radius: 16px; padding: 16px; font: 700 18px inherit; color: #fff; cursor: pointer; }
+  #fmPlay { background: var(--fm); } #tvPlay { background: var(--tv); }
+  video { width: 100%; max-width: 960px; border-radius: 14px; background: #000; aspect-ratio: 16/9; display: none; }
+  .note { font-size: 13px; color: var(--muted); text-align: center; max-width: 620px; line-height: 1.5; }
+  #pc { padding: 0; }
+  #pc iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  #pc .bar { display: flex; gap: 8px; width: 100%; padding: 10px 18px; align-items: center; }
+  #pc input { flex: 1; background: var(--card); border: 1px solid var(--line); color: #fff; border-radius: 10px; padding: 9px 12px; font: 14px inherit; }
+  #pc .bar button { background: var(--pc); border: 0; color: #fff; border-radius: 10px; padding: 9px 14px; font: 600 14px inherit; cursor: pointer; }
+  pre.epg { white-space: pre-wrap; font: 13px/1.6 inherit; color: var(--muted); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">10</div>
+  <h1>10</h1>
+  <span class="mb" id="mb"></span>
+</header>
+<nav>
+  <button data-t="fm" class="on">📻 10 FM</button>
+  <button data-t="tv">📺 10 TV</button>
+  <button data-t="pc">🖥 <span data-l="Kompiuteris" data-e="Computer">Kompiuteris</span></button>
+</nav>
+<main>
+  <section id="fm" class="on">
+    <div class="card">
+      <div class="state" id="fmState">…</div>
+      <div class="title" id="fmTitle">10 FM</div>
+      <div class="artist" id="fmArtist"></div>
+      <div class="next" id="fmNext"></div>
+    </div>
+    <button class="big" id="fmPlay">▶ <span data-l="Klausyti" data-e="Listen">Klausyti</span></button>
+    <div class="note" data-l="Radijas naudoja apie 60 MB per valandą." data-e="The radio uses about 60 MB per hour.">Radijas naudoja apie 60 MB per valandą.</div>
+    <audio id="fmAudio" preload="none"></audio>
+  </section>
+  <section id="tv">
+    <div class="card">
+      <div class="state" id="tvState">…</div>
+      <div class="title" id="tvNow">10 TV</div>
+      <pre class="epg" id="tvEpg"></pre>
+    </div>
+    <video id="tvVideo" controls playsinline></video>
+    <button class="big" id="tvPlay">▶ <span data-l="Žiūrėti" data-e="Watch">Žiūrėti</span></button>
+    <div class="note" data-l="Televizija naudoja apie 1 GB per valandą. Ji sustoja, kai išeini iš šio skirtuko." data-e="TV uses about 1 GB per hour. It stops when you leave this tab.">Televizija naudoja apie 1 GB per valandą.</div>
+  </section>
+  <section id="pc">
+    <div class="bar">
+      <input id="pcUrl" spellcheck="false">
+      <button id="pcGo" data-l="Atidaryti" data-e="Open">Atidaryti</button>
+    </div>
+    <iframe id="pcFrame" title="Control Center"></iframe>
+  </section>
+</main>
+<script src="hls.min.js"></script>
+<script>
+(function () {
+  var BASE = 'https://desktop-vo10fn0.tailca3915.ts.net';
+  var STREAM = BASE + '/stream', NOW = BASE + '/api/now';
+  var TV = BASE + ':8443', TV_HLS = TV + '/live.m3u8', TV_STATUS = TV + '/status.json';
+  var PC_DEFAULT = 'http://desktop-vo10fn0.tailca3915.ts.net:8650';
+  var lt = /^lt\b/i.test(navigator.language || 'lt');
+  var T = function (l, e) { return lt ? l : e; };
+  document.querySelectorAll('[data-l]').forEach(function (el) { el.textContent = el.getAttribute(lt ? 'data-l' : 'data-e'); });
+  document.documentElement.lang = lt ? 'lt' : 'en';
+
+  // ---- tabs; TV stops when its tab is left (saves data at home and on mobile)
+  var tab = 'fm';
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.onclick = function () {
+      tab = b.dataset.t;
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s.id === tab); });
+      if (tab !== 'tv') stopTv();
+      if (tab === 'pc' && !frame.src) openPc();
+      refresh();
+    };
+  });
+
+  function getJson(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  // ---- 10 FM
+  var audio = document.getElementById('fmAudio'), fmBtn = document.getElementById('fmPlay');
+  fmBtn.onclick = function () {
+    if (audio.paused) { audio.src = STREAM + '?t=' + Date.now(); audio.play().catch(function () {}); }
+    else { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+  };
+  audio.onplay = function () { fmBtn.innerHTML = '❚❚ ' + T('Sustabdyti', 'Pause'); };
+  audio.onpause = function () { fmBtn.innerHTML = '▶ ' + T('Klausyti', 'Listen'); };
+  function fmNow() {
+    getJson(NOW).then(function (j) {
+      var now = j.now || {}, next = j.upNext || {};
+      var live = j.live || now.type === 'live';
+      var st = document.getElementById('fmState');
+      st.textContent = j.onAir === false ? T('● NE ETERYJE', '● OFF AIR') : live ? T('● TIESIOGIAI', '● LIVE') : T('● ETERYJE', '● ON AIR');
+      st.className = 'state' + (j.onAir === false ? '' : ' live');
+      document.getElementById('fmTitle').textContent = now.title || '10 FM';
+      document.getElementById('fmArtist').textContent = now.artist || '';
+      document.getElementById('fmNext').textContent = next.title ? T('Toliau: ', 'Up next: ') + (next.artist ? next.artist + ' – ' : '') + next.title : '';
+    }).catch(function () {
+      document.getElementById('fmState').textContent = T('● Informacija nepasiekiama, bet radiją gali klausyti', '● No song info, but you can still listen');
+    });
+  }
+
+  // ---- 10 TV (HLS)
+  var video = document.getElementById('tvVideo'), tvBtn = document.getElementById('tvPlay'), hls = null;
+  tvBtn.onclick = function () { if (video.style.display === 'block') stopTv(); else startTv(); };
+  function startTv() {
+    video.style.display = 'block';
+    tvBtn.innerHTML = '■ ' + T('Baigti žiūrėti', 'Stop watching');
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ maxBufferLength: 10, liveSyncDurationCount: 3 });
+      hls.loadSource(TV_HLS); hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+    } else { video.src = TV_HLS; video.play().catch(function () {}); }
+  }
+  function stopTv() {
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none';
+    tvBtn.innerHTML = '▶ ' + T('Žiūrėti', 'Watch');
+  }
+  function tvNow() {
+    getJson(TV_STATUS).then(function (j) {
+      var st = document.getElementById('tvState');
+      st.textContent = j.broadcasting ? T('● Tiesiogiai · žiūri ', '● Live · watching: ') + (j.viewers || 0) : T('Šiuo metu netransliuoja', 'Not broadcasting right now');
+      st.className = 'state' + (j.broadcasting ? ' live' : '');
+      document.getElementById('tvNow').textContent = j.now_playing || j.video || j.station_name || '10 TV';
+      var epg = (j.epg || []).map(function (e) { return (e.start || '') + '   ' + (e.title || ''); }).join('\n');
+      document.getElementById('tvEpg').textContent = (j.breaking ? '⚡ ' + j.breaking + '\n\n' : '') + epg;
+    }).catch(function () { document.getElementById('tvState').textContent = T('● Informacija nepasiekiama', '● No information'); });
+  }
+
+  // ---- Control Center
+  var frame = document.getElementById('pcFrame'), pcUrl = document.getElementById('pcUrl');
+  try { pcUrl.value = localStorage.getItem('ten.pc') || PC_DEFAULT; } catch (e) { pcUrl.value = PC_DEFAULT; }
+  function openPc() {
+    var u = pcUrl.value.trim() || PC_DEFAULT;
+    try { localStorage.setItem('ten.pc', u); } catch (e) {}
+    if (location.protocol === 'https:' && /^http:/.test(u)) { window.open(u, '_blank'); return; } // a secure page cannot show an http page inside it
+    frame.src = u;
+  }
+  document.getElementById('pcGo').onclick = openPc;
+
+  function refresh() {
+    if (document.hidden) return;
+    if (tab === 'fm') fmNow();
+    if (tab === 'tv') tvNow();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopTv(); else refresh(); });
+  refresh();
+  setInterval(refresh, 15000);
+})();
+</script>
+</body>
+</html>

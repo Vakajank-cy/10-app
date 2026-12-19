@@ -29,6 +29,10 @@ The app is in Lithuanian.
 
 **iPhone:** download `10.ipa` from **Releases** and install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) (iOS 15 or newer). The iPhone app is written in SwiftUI and lives in [`ios/`](ios).
 
+**Windows, Mac, Linux:** the same release has a computer version: `10-Setup-x.y.z.exe` (Windows installer), `10-x.y.z-mac-arm64.dmg` / `-mac-x64.dmg` (Mac), `10-x.y.z-linux-x64.AppImage` or `.deb` (Linux). It is made from [`web/index.html`](web).
+
+**Browser:** open https://vakajank-cy.github.io/10-app/ (some song and TV information may not show in a browser; the apps show everything).
+
 ## Build
 
 **Android** (Android SDK 35, JDK 17+):

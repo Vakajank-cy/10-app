@@ -52,14 +52,29 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: 10.ipa }
 
+  web:
+    # Computer and browser version of the same app (web/index.html)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: web }
+      - name: Put the browser version online (GitHub Pages)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release != ''
+        run: |
+          cp -R web "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP/site" && touch .nojekyll
+          git init -q -b gh-pages && git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "Web version ${{ github.event.inputs.release }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+
   release:
-    needs: [android, ios]
+    needs: [android, ios, web]
     if: always() && github.event_name == 'workflow_dispatch' && github.event.inputs.release != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         continue-on-error: true
-        with: { path: out, merge-multiple: true }
+        with: { path: out, merge-multiple: true, pattern: "{android,ios}" }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release }}
@@ -72,3 +87,27 @@ jobs:
             |---|---|
             | Android 7 or newer | `10.apk` |
             | iPhone (iOS 15+, install with AltStore or Sideloadly) | `10.ipa` |
+            | Windows | `10-Setup-x.y.z.exe` or `10-x.y.z-portable.exe` |
+            | Mac | `10-x.y.z-mac-arm64.dmg` (Apple chip) or `-mac-x64.dmg` (Intel) |
+            | Linux | `10-x.y.z-linux-x64.AppImage` or `.deb` |
+            | Browser | https://vakajank-cy.github.io/10-app/ |
+
+  computers:
+    # Windows, Mac and Linux apps made from web/index.html
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release != ''
+    needs: release
+    uses: Vakajank-cy/nova-setup/.github/workflows/web-app.yml@main
+    permissions:
+      contents: write
+    with:
+      tag: ${{ github.event.inputs.release }}
+      name: "10"
+      id: lt.vakaris.ten.desktop
+      file: "10"
+      icon: app-icon.png
+      background: "#0e0b10"
+      accent: "#ff5a4f"
+      native-http: true
+      phones: false
+      description: "10 FM radio, 10 TV and Control Center in one app."
+      description-lt: "10 FM radijas, 10 TV ir Control Center vienoje programoje."

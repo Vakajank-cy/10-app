@@ -57,7 +57,7 @@ struct RadioView: View {
                     topCard
                     historyCard
                     Button { openURL(Radio.base) } label: {
-                        Text("Užsakyti dainą · TOP · svetainė")
+                        Text(T("Užsakyti dainą · TOP · svetainė", "Request a song · TOP · website", "Заказать песню · ТОП · сайт"))
                             .font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 22).padding(.vertical, 13)
                             .background(card, in: Capsule())
@@ -83,12 +83,12 @@ struct RadioView: View {
         }
         .disabled(!song || voted)
         .opacity(song ? 1 : 0.35)
-        .accessibilityLabel(like ? "Patinka" : "Nepatinka")
+        .accessibilityLabel(like ? T("Patinka", "Like", "Нравится") : T("Nepatinka", "Dislike", "Не нравится"))
     }
 
     @ViewBuilder private var likesLine: some View {
         if let s = radio.station, radio.reachable, s.kind == "song" {
-            Text(s.songKey == radio.votedFor ? "Ačiū už balsą!  ❤️ \(s.votes?.up ?? 0) · 👎 \(s.votes?.down ?? 0)"
+            Text(s.songKey == radio.votedFor ? T("Ačiū už balsą!  ❤️ \(s.votes?.up ?? 0) · 👎 \(s.votes?.down ?? 0)", "Thanks for voting!  ❤️ \(s.votes?.up ?? 0) · 👎 \(s.votes?.down ?? 0)", "Спасибо за голос!  ❤️ \(s.votes?.up ?? 0) · 👎 \(s.votes?.down ?? 0)")
                                               : "❤️ \(s.votes?.up ?? 0)   ·   👎 \(s.votes?.down ?? 0)")
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -97,7 +97,7 @@ struct RadioView: View {
     // MARK: sleep timer
     private var sleepRow: some View {
         HStack(spacing: 6) {
-            Text("🌙 Išjungti po").font(.footnote).foregroundStyle(.secondary)
+            Text(T("🌙 Išjungti po", "🌙 Stop after", "🌙 Выключить через")).font(.footnote).foregroundStyle(.secondary)
             if let at = radio.sleepAt {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     let rest = max(0, Int(at.timeIntervalSince(ctx.date)))
@@ -121,13 +121,13 @@ struct RadioView: View {
     // MARK: request a song / message
     private var requestCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            section("Užsakyk dainą ar parašyk")
+            section(T("Užsakyk dainą ar parašyk", "Request a song or write to us", "Закажи песню или напиши"))
             VStack(spacing: 10) {
-                field("Tavo vardas (nebūtina)", $reqName)
-                field("Daina (atlikėjas – pavadinimas)", $reqSong)
-                field("Žinutė ar linkėjimas eteryje", $reqText)
+                field(T("Tavo vardas (nebūtina)", "Your name (optional)", "Твоё имя (необязательно)"), $reqName)
+                field(T("Daina (atlikėjas – pavadinimas)", "Song (artist – title)", "Песня (исполнитель – название)"), $reqSong)
+                field(T("Žinutė ar linkėjimas eteryje", "Message or shout-out on air", "Сообщение или привет в эфире"), $reqText)
                 Button { send() } label: {
-                    Text(sending ? "Siunčiama…" : "Siųsti į radiją")
+                    Text(sending ? T("Siunčiama…", "Sending…", "Отправка…") : T("Siųsti į radiją", "Send to the radio", "Отправить на радио"))
                         .font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 13)
                         .background(LinearGradient(colors: [orange, .red], startPoint: .leading, endPoint: .trailing),
@@ -153,7 +153,7 @@ struct RadioView: View {
     private func send() {
         let song = reqSong.trimmingCharacters(in: .whitespaces)
         let text = reqText.trimmingCharacters(in: .whitespaces)
-        guard !song.isEmpty || !text.isEmpty else { reqStatus = ("Įrašyk dainą arba žinutę", false); return }
+        guard !song.isEmpty || !text.isEmpty else { reqStatus = (T("Įrašyk dainą arba žinutę", "Type a song or a message", "Напиши песню или сообщение"), false); return }
         sending = true
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         Task {
@@ -161,8 +161,8 @@ struct RadioView: View {
             sending = false
             switch code {
             case 200: reqSong = ""; reqText = ""; reqStatus = ("Išsiųsta! Vedėjas pamatys tavo žinutę 🎙️", true)
-            case 429: reqStatus = ("Palauk minutę ir siųsk dar kartą", false)
-            default: reqStatus = ("Nepavyko išsiųsti – radijas nepasiekiamas", false)
+            case 429: reqStatus = (T("Palauk minutę ir siųsk dar kartą", "Wait a minute and send again", "Подожди минуту и отправь ещё раз"), false)
+            default: reqStatus = (T("Nepavyko išsiųsti – radijas nepasiekiamas", "Could not send – the radio cannot be reached", "Не удалось отправить – радио недоступно"), false)
             }
         }
     }
@@ -170,11 +170,11 @@ struct RadioView: View {
     // MARK: TOP and history
     private var topCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            section("🔥 Šiandienos TOP")
+            section(T("🔥 Šiandienos TOP", "🔥 Today's TOP", "🔥 ТОП дня"))
             VStack(spacing: 0) {
                 let top = radio.station?.top ?? []
                 if top.isEmpty {
-                    listRow(nil, "Dar niekas nebalsavo – būk pirmas ❤️", dim: true)
+                    listRow(nil, T("Dar niekas nebalsavo – būk pirmas ❤️", "Nobody has voted yet – be the first ❤️", "Никто ещё не голосовал – будь первым ❤️"), dim: true)
                 } else {
                     ForEach(Array(top.enumerated()), id: \.offset) { i, t in
                         listRow("\(i + 1).", t.title ?? "", accent: true)
@@ -192,9 +192,9 @@ struct RadioView: View {
         let shown = showAll ? all : Array(all.prefix(8))
         let f: DateFormatter = { let d = DateFormatter(); d.dateFormat = "HH:mm"; return d }()
         return VStack(alignment: .leading, spacing: 10) {
-            section("Neseniai grojo")
+            section(T("Neseniai grojo", "Recently played", "Недавно звучало"))
             VStack(spacing: 0) {
-                if shown.isEmpty { listRow(nil, "Istorija atsiras, kai prasidės dainos", dim: true) }
+                if shown.isEmpty { listRow(nil, T("Istorija atsiras, kai prasidės dainos", "The history appears when songs start", "История появится, когда начнутся песни"), dim: true) }
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, h in
                     listRow(f.string(from: h.time), h.name)
                 }
@@ -202,7 +202,7 @@ struct RadioView: View {
             .padding(.horizontal, 16).padding(.vertical, 6)
             .background(card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             if all.count > 8 {
-                Button(showAll ? "Rodyti mažiau" : "Rodyti visas (\(all.count))") { showAll.toggle() }
+                Button(showAll ? T("Rodyti mažiau", "Show less", "Показать меньше") : T("Rodyti visas (\(all.count))", "Show all (\(all.count))", "Показать все (\(all.count))")) { showAll.toggle() }
                     .font(.system(size: 15, weight: .semibold)).foregroundStyle(orange)
                     .frame(maxWidth: .infinity)
             }
@@ -224,14 +224,14 @@ struct RadioView: View {
     }
 
     private var subtitle: String {
-        if radio.connecting { return "Jungiamasi…" }
-        if !radio.reachable { return "Radijas šiuo metu nepasiekiamas" }
-        return radio.station?.subline ?? "Jungiamasi…"
+        if radio.connecting { return T("Jungiamasi…", "Connecting…", "Подключение…") }
+        if !radio.reachable { return T("Radijas šiuo metu nepasiekiamas", "The radio cannot be reached right now", "Радио сейчас недоступно") }
+        return radio.station?.subline ?? T("Jungiamasi…", "Connecting…", "Подключение…")
     }
 
     private var badge: some View {
         let on = radio.reachable && (radio.station?.onAir ?? false)
-        let text = !radio.reachable ? "○ NEPASIEKIAMA" : (on ? "● ETERYJE" : "○ NETRANSLIUOJA")
+        let text = !radio.reachable ? T("○ NEPASIEKIAMA", "○ OFFLINE", "○ НЕДОСТУПНО") : (on ? T("● ETERYJE", "● ON AIR", "● В ЭФИРЕ") : T("○ NETRANSLIUOJA", "○ OFF AIR", "○ НЕ В ЭФИРЕ"))
         let color: Color = on ? .red : .gray
         return Text(text).font(.system(size: 12, weight: .bold)).tracking(1)
             .foregroundStyle(color)
@@ -284,16 +284,16 @@ struct RadioView: View {
                 }
             }
         }
-        .accessibilityLabel(radio.playing ? "Sustabdyti" : "Groti")
+        .accessibilityLabel(radio.playing ? T("Sustabdyti", "Pause", "Пауза") : T("Groti", "Play", "Играть"))
     }
 
     @ViewBuilder
     private var info: some View {
         if let s = radio.station, radio.reachable {
             VStack(alignment: .leading, spacing: 10) {
-                if let n = s.upNextText { row("Toliau:", n) }
-                if let at = s.newsAt { row("Žinios:", newsText(at)) }
-                Text("Dabar klauso: \(s.listeners ?? 0)").foregroundStyle(.secondary)
+                if let n = s.upNextText { row(T("Toliau:", "Next:", "Далее:"), n) }
+                if let at = s.newsAt { row(T("Žinios:", "News:", "Новости:"), newsText(at)) }
+                Text(T("Dabar klauso: \(s.listeners ?? 0)", "Listening now: \(s.listeners ?? 0)", "Сейчас слушают: \(s.listeners ?? 0)")).foregroundStyle(.secondary)
             }
             .font(.system(size: 15))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -312,7 +312,7 @@ struct RadioView: View {
     private func newsText(_ at: Date) -> String {
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         let min = Int(at.timeIntervalSinceNow / 60) + 1
-        return f.string(from: at) + (min > 0 && min <= 60 ? "  (po \(min) min)" : "")
+        return f.string(from: at) + (min > 0 && min <= 60 ? T("  (po \(min) min)", "  (in \(min) min)", "  (через \(min) мин)") : "")
     }
 }
 

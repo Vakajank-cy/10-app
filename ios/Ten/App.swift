@@ -16,7 +16,7 @@ struct TenApp: App {
                 TVView()
                     .tabItem { Label("10 TV", systemImage: "tv") }
                 PCView()
-                    .tabItem { Label("Kompiuteris", systemImage: "desktopcomputer") }
+                    .tabItem { Label(T("Kompiuteris", "Computer", "Компьютер"), systemImage: "desktopcomputer") }
             }
             .environmentObject(radio)
             .environmentObject(net)
@@ -116,12 +116,12 @@ struct TVView: View {
                         Text(stateLine).foregroundStyle(.secondary)
                     }
                     if let b = tv.status?.breaking, !b.isEmpty {
-                        Text("SKUBIAI: \(b)").bold().foregroundStyle(.white)
+                        Text(T("SKUBIAI: \(b)", "BREAKING: \(b)", "СРОЧНО: \(b)")).bold().foregroundStyle(.white)
                             .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.red, in: RoundedRectangle(cornerRadius: 10))
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("PROGRAMA").font(.caption.bold()).foregroundStyle(.blue)
+                        Text(T("PROGRAMA", "SCHEDULE", "ПРОГРАММА")).font(.caption.bold()).foregroundStyle(.blue)
                         let epg = tv.status?.epg ?? []
                         if epg.isEmpty { Text("—").foregroundStyle(.secondary) }
                         ForEach(Array(epg.enumerated()), id: \.offset) { _, s in
@@ -133,7 +133,7 @@ struct TVView: View {
                     }
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Text("Žinios: 7, 10, 12, 14 ir 18 val. 10 TV sunaudoja apie 1 GB per valandą, todėl išėjus iš programėlės transliacija sustoja.")
+                    Text(T("Žinios: 7, 10, 12, 14 ir 18 val. 10 TV sunaudoja apie 1 GB per valandą, todėl išėjus iš programėlės transliacija sustoja.", "News at 7, 10, 12, 14 and 18. 10 TV uses about 1 GB per hour, so the stream stops when you leave the app.", "Новости в 7, 10, 12, 14 и 18 ч. 10 TV тратит около 1 ГБ в час, поэтому трансляция останавливается, когда ты выходишь из приложения."))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(20)
@@ -150,18 +150,18 @@ struct TVView: View {
         }
         .onDisappear { tv.stop() }
         .onChange(of: phase) { p in if p != .active { tv.stop() } }
-        .alert("Žiūrėti per mobilųjį internetą?", isPresented: $askData) {
-            Button("Žiūrėti") { start() }
-            Button("Klausyti 10 FM") { if !radio.playing { radio.toggle() } }
-            Button("Ne", role: .cancel) {}
+        .alert(T("Žiūrėti per mobilųjį internetą?", "Watch over mobile data?", "Смотреть через мобильный интернет?"), isPresented: $askData) {
+            Button(T("Žiūrėti", "Watch", "Смотреть")) { start() }
+            Button(T("Klausyti 10 FM", "Listen to 10 FM", "Слушать 10 FM")) { if !radio.playing { radio.toggle() } }
+            Button(T("Ne", "No", "Нет"), role: .cancel) {}
         } message: {
-            Text("10 TV sunaudoja apie 1 GB per valandą. 10 FM – apie 60 MB.")
+            Text(T("10 TV sunaudoja apie 1 GB per valandą. 10 FM – apie 60 MB.", "10 TV uses about 1 GB per hour. 10 FM about 60 MB.", "10 TV тратит около 1 ГБ в час. 10 FM – около 60 МБ."))
         }
     }
 
     private var stateLine: String {
-        guard tv.reachable, let s = tv.status else { return "Nepavyko prisijungti: TV veikia namų kompiuteryje" }
-        return s.broadcasting == true ? "● Tiesiogiai · žiūri \(s.viewers ?? 0)" : "Šiuo metu netransliuoja"
+        guard tv.reachable, let s = tv.status else { return T("Nepavyko prisijungti: TV veikia namų kompiuteryje", "Could not connect: the TV runs on the home computer", "Не удалось подключиться: ТВ работает на домашнем компьютере") }
+        return s.broadcasting == true ? T("● Tiesiogiai · žiūri \(s.viewers ?? 0)", "● Live · \(s.viewers ?? 0) watching", "● В эфире · смотрят \(s.viewers ?? 0)") : T("Šiuo metu netransliuoja", "Not broadcasting right now", "Сейчас не транслируется")
     }
 
     @ViewBuilder private var screen: some View {
@@ -176,7 +176,7 @@ struct TVView: View {
                             .frame(width: 72, height: 72).background(.ultraThinMaterial, in: Circle())
                     }
                     .foregroundStyle(.white)
-                    Text("Paspausk, kad žiūrėtum 10 TV\n~1 GB per valandą")
+                    Text(T("Paspausk, kad žiūrėtum 10 TV\n~1 GB per valandą", "Tap to watch 10 TV\n~1 GB per hour", "Нажми, чтобы смотреть 10 TV\n~1 ГБ в час"))
                         .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.8))
                 }
             }
@@ -220,9 +220,9 @@ struct PCView: View {
                 if failed {
                     VStack(spacing: 16) {
                         Image(systemName: "desktopcomputer").font(.system(size: 54)).foregroundStyle(.green)
-                        Text("Nepavyko prisijungti prie Control Center.\n\nĮjunk Tailscale telefone arba prisijunk prie namų Wi-Fi. Kompiuteris turi būti įjungtas.")
+                        Text(T("Nepavyko prisijungti prie Control Center.\n\nĮjunk Tailscale telefone arba prisijunk prie namų Wi-Fi. Kompiuteris turi būti įjungtas.", "Could not connect to Control Center.\n\nTurn on Tailscale on the phone or join the home Wi-Fi. The computer must be on.", "Не удалось подключиться к Control Center.\n\nВключи Tailscale на телефоне или подключись к домашнему Wi-Fi. Компьютер должен быть включён."))
                             .multilineTextAlignment(.center)
-                        Button("Bandyti dar kartą") { failed = false; reload += 1 }
+                        Button(T("Bandyti dar kartą", "Try again", "Попробовать ещё раз")) { failed = false; reload += 1 }
                             .buttonStyle(.borderedProminent)
                     }
                     .padding(32)
@@ -230,7 +230,7 @@ struct PCView: View {
                     WebView(url: url, failed: $failed).id(reload)
                 }
             }
-            .navigationTitle("Kompiuteris")
+            .navigationTitle(T("Kompiuteris", "Computer", "Компьютер"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -245,16 +245,16 @@ struct PCView: View {
     private var settings: some View {
         NavigationView {
             Form {
-                Section(header: Text("Control Center adresas")) {
+                Section(header: Text(T("Control Center adresas", "Control Center address", "Адрес Control Center"))) {
                     TextField("http://…:8650", text: $address)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
-                Section(footer: Text("Per mobilųjį internetą: klausia prieš paleidžiant TV ir rečiau atnaujina informaciją.")) {
-                    Toggle("Taupyti internetą", isOn: $saver)
+                Section(footer: Text(T("Per mobilųjį internetą: klausia prieš paleidžiant TV ir rečiau atnaujina informaciją.", "On mobile data: asks before starting the TV and updates less often.", "В мобильном интернете: спрашивает перед запуском ТВ и реже обновляет данные."))) {
+                    Toggle(T("Taupyti internetą", "Save mobile data", "Экономить интернет"), isOn: $saver)
                 }
             }
-            .navigationTitle("Nustatymai")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Gerai") { editing = false; failed = false; reload += 1 } } }
+            .navigationTitle(T("Nustatymai", "Settings", "Настройки"))
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("Gerai", "OK", "OK")) { editing = false; failed = false; reload += 1 } } }
         }
     }
 }

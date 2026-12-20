@@ -44,10 +44,10 @@ struct Station: Decodable {
 
     var headline: String {
         switch kind {
-        case "news": return "Žinios"
-        case "live": return "Tiesioginis eteris"
-        case "dj": return "Kalba vedėjas"
-        case "id": return "Jūs klausotės 10 FM"
+        case "news": return T("Žinios", "News", "Новости")
+        case "live": return T("Tiesioginis eteris", "Live on air", "Прямой эфир")
+        case "dj": return T("Kalba vedėjas", "The presenter is talking", "Говорит ведущий")
+        case "id": return T("Jūs klausotės 10 FM", "You are listening to 10 FM", "Вы слушаете 10 FM")
         default:
             let t = now?.title ?? ""
             return t.isEmpty ? "10 FM" : t
@@ -151,8 +151,8 @@ final class Radio: ObservableObject {
     }
 
     var shareText: String {
-        var t = "Klausyk 10 FM 📻\n"
-        if let s = station, s.kind == "song" { t += "Dabar groja: \(s.subline == "10 FM" ? "" : s.subline + " – ")\(s.headline)\n" }
+        var t = T("Klausyk 10 FM 📻\n", "Listen to 10 FM 📻\n", "Слушай 10 FM 📻\n")
+        if let s = station, s.kind == "song" { t += T("Dabar groja: ", "Now playing: ", "Сейчас играет: ") + "\(s.subline == "10 FM" ? "" : s.subline + " – ")\(s.headline)\n" }
         return t + Radio.base.absoluteString + "/"
     }
 
@@ -237,5 +237,22 @@ final class Radio: ObservableObject {
         ]
         if let a = artwork { info[MPMediaItemPropertyArtwork] = a }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+}
+
+
+/// The phone's language: Lithuanian, Russian (also for Ukrainian and Belarusian) or English.
+let appLang: String = {
+    let l = (Locale.preferredLanguages.first ?? "en").lowercased()
+    if l.hasPrefix("lt") { return "lt" }
+    if l.hasPrefix("ru") || l.hasPrefix("uk") || l.hasPrefix("be") { return "ru" }
+    return "en"
+}()
+
+func T(_ lt: String, _ en: String, _ ru: String) -> String {
+    switch appLang {
+    case "lt": return lt
+    case "ru": return ru
+    default: return en
     }
 }
